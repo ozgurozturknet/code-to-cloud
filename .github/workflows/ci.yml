@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [production]
+  push:
+    branches: [production]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run tests
+        run: |
+          for svc in user-service product-service search-service; do
+            echo "--- testing ${svc} ---"
+            (cd app/${svc} && go test ./...)
+          done
+          for svc in order-service review-service; do
+            echo "--- testing ${svc} ---"
+            (cd app/${svc} && python3 -m pip install --break-system-packages -r requirements.txt -q && python3 -m unittest)
+          done
+          for svc in cart-service notification-service storefront; do
+            echo "--- testing ${svc} ---"
+            (cd app/${svc} && npm install --no-audit --no-fund && npm test)
+          done
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_PAT }}
+
+      - name: Push the images
+        if: github.event_name == 'push'
+        run: |
+          SHA=${GITHUB_SHA::8}
+          for svc in user-service product-service search-service order-service review-service cart-service notification-service storefront; do
+            docker buildx build --platform linux/amd64,linux/arm64 --tag ghcr.io/${{ github.repository_owner }}/${svc}:${SHA} --tag ghcr.io/${{ github.repository_owner }}/${svc}:latest --push ./app/${svc}
+          done
