@@ -7,7 +7,6 @@ image:
   tag: latest
 
 namespace: stackshop
-domain: yourdomain.xyz
 
 configMapName: stackshop-config
 secretName: stackshop-secrets
@@ -53,19 +52,19 @@ services:
     port: 3000
     replicas: 2
     env:
-      # Public URLs, used by the browser. Set to your domain.
+      # Public URLs, used by the browser. All point at the single domain - the Gateway routes by path.
       - name: NEXT_PUBLIC_USER_SERVICE_URL
-        value: http://user.YOUR_DOMAIN
+        value: https://YOUR_DOMAIN
       - name: NEXT_PUBLIC_PRODUCT_SERVICE_URL
-        value: http://product.YOUR_DOMAIN
+        value: https://YOUR_DOMAIN
       - name: NEXT_PUBLIC_ORDER_SERVICE_URL
-        value: http://order.YOUR_DOMAIN
+        value: https://YOUR_DOMAIN
       - name: NEXT_PUBLIC_CART_SERVICE_URL
-        value: http://cart.YOUR_DOMAIN
+        value: https://YOUR_DOMAIN
       - name: NEXT_PUBLIC_SEARCH_SERVICE_URL
-        value: http://search.YOUR_DOMAIN
+        value: https://YOUR_DOMAIN
       - name: NEXT_PUBLIC_REVIEW_SERVICE_URL
-        value: http://review.YOUR_DOMAIN
+        value: https://YOUR_DOMAIN
       # Internal URLs for server-side calls, mapped from the shared config.
       - name: INTERNAL_PRODUCT_SERVICE_URL
         valueFrom:
@@ -78,26 +77,27 @@ services:
             name: stackshop-config
             key: SEARCH_SERVICE_URL
 
-# One entry per hostname. The domain is appended by the ingress template.
-ingressHosts:
-  - host: stackshop
-    service: storefront
-    port: 3000
-  - host: user
+# One entry per route. The path is matched by prefix and traffic goes to the
+# service's port. The Gateway is what routes external traffic into the cluster.
+routes:
+  - path: /api/users
     service: user-service
     port: 8001
-  - host: product
+  - path: /api/products
     service: product-service
     port: 8002
-  - host: order
-    service: order-service
-    port: 8003
-  - host: cart
-    service: cart-service
-    port: 8004
-  - host: search
-    service: search-service
-    port: 8005
-  - host: review
+  - path: /api/reviews
     service: review-service
     port: 8006
+  - path: /api/orders
+    service: order-service
+    port: 8003
+  - path: /api/cart
+    service: cart-service
+    port: 8004
+  - path: /api/search
+    service: search-service
+    port: 8005
+  - path: /
+    service: storefront
+    port: 3000
