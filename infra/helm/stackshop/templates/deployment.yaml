@@ -34,7 +34,7 @@ spec:
               value: {{ .value | quote }}
 {{- else }}
               valueFrom:
-{{ toYaml .valueFrom | indent 14 }}
+{{ toYaml .valueFrom | indent 16 }}
 {{- end }}
 {{- end }}
 {{- end }}
