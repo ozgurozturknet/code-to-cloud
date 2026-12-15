@@ -1,6 +1,8 @@
 # Production environment.
 # Same chart, same templates. Only the values differ.
 
+namespace: stackshop-prod
+
 services:
   user-service:
     replicas: 3

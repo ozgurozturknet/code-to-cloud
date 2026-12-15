@@ -1,6 +1,8 @@
 # Development environment - minimal footprint.
 # Helm deep-merges maps, so only the values that differ need to appear here.
 
+namespace: stackshop-dev
+
 services:
   user-service:
     replicas: 1
