@@ -7,7 +7,6 @@ image:
   tag: latest
 
 namespace: stackshop
-domain: yourdomain.xyz
 
 configMapName: stackshop-config
 secretName: stackshop-secrets
