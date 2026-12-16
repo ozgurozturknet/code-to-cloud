@@ -2,6 +2,7 @@
 # Helm deep-merges maps, so only the values that differ need to appear here.
 
 namespace: stackshop-dev
+domain: dev.yourdomain.xyz
 
 services:
   user-service:

@@ -7,6 +7,7 @@ image:
   tag: latest
 
 namespace: stackshop
+domain: yourdomain.xyz
 
 configMapName: stackshop-config
 secretName: stackshop-secrets
@@ -52,19 +53,6 @@ services:
     port: 3000
     replicas: 2
     env:
-      # Public URLs, used by the browser. All point at the single domain - the Gateway routes by path.
-      - name: NEXT_PUBLIC_USER_SERVICE_URL
-        value: https://YOUR_DOMAIN
-      - name: NEXT_PUBLIC_PRODUCT_SERVICE_URL
-        value: https://YOUR_DOMAIN
-      - name: NEXT_PUBLIC_ORDER_SERVICE_URL
-        value: https://YOUR_DOMAIN
-      - name: NEXT_PUBLIC_CART_SERVICE_URL
-        value: https://YOUR_DOMAIN
-      - name: NEXT_PUBLIC_SEARCH_SERVICE_URL
-        value: https://YOUR_DOMAIN
-      - name: NEXT_PUBLIC_REVIEW_SERVICE_URL
-        value: https://YOUR_DOMAIN
       # Internal URLs for server-side calls, mapped from the shared config.
       - name: INTERNAL_PRODUCT_SERVICE_URL
         valueFrom:

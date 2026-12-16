@@ -2,6 +2,7 @@
 # Same chart, same templates. Only the values differ.
 
 namespace: stackshop-prod
+domain: yourdomain.xyz
 
 services:
   user-service:
