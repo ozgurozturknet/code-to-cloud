@@ -10,3 +10,16 @@ AGENTS.md
 !*.tfvars.example
 .terraform.lock.hcl
 
+# Node.js
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+
+# Helm chart packages
+*.tgz
+
+# Node lockfile (not committed in this repo)
+package-lock.json
+
