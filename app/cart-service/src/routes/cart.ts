@@ -1,6 +1,7 @@
 import { Router, Response } from "express";
 import redis from "../redis";
 import { authMiddleware, AuthRequest } from "../middleware/auth";
+import { calculateTotal } from "../total";
 
 const router = Router();
 
@@ -31,7 +32,7 @@ router.use(authMiddleware);
 // GET /api/cart
 router.get("/", async (req: AuthRequest, res: Response) => {
   const items = await getCart(req.userId!);
-  res.json({ items, total: items.reduce((sum, i) => sum + i.price * i.quantity, 0) });
+  res.json({ items, total: calculateTotal(items) });
 });
 
 // POST /api/cart/items — add or update item

@@ -1,5 +1,6 @@
 import { Kafka, logLevel } from "kafkajs";
 import { OrderCreatedEvent } from "./types";
+import { buildNotification } from "./notification";
 
 const brokers = (process.env.KAFKA_BROKERS ?? "localhost:9092").split(",");
 
@@ -29,14 +30,7 @@ export async function startConsumer(): Promise<void> {
 async function handleOrderCreated(event: OrderCreatedEvent): Promise<void> {
   // In production this would send an email via SES/SendGrid/SMTP.
   // For the course, we log a structured notification so learners can see the event flow.
-  console.log("📧 New order notification:");
-  console.log(`  Order ID : ${event.order_id}`);
-  console.log(`  User ID  : ${event.user_id}`);
-  console.log(`  Total    : $${event.total.toFixed(2)}`);
-  console.log("  Items:");
-  for (const item of event.items) {
-    console.log(`    - ${item.product_name} × ${item.quantity}`);
-  }
+  console.log(buildNotification(event));
 }
 
 export async function stopConsumer(): Promise<void> {

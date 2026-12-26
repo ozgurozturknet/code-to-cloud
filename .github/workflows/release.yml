@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-prod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          ref: stackshop
+
+      - name: Install Helm
+        run: curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+      - name: Write kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+
+      - name: Deploy to production
+        run: |
+          SHA=$(git rev-parse --short=8 HEAD)
+          helm upgrade --install stackshop-prod infra/helm/stackshop/ \
+            --namespace stackshop-prod \
+            -f infra/helm/stackshop/values-prod.yaml \
+            --set image.tag=${SHA} \
+            --set image.username=${{ github.repository_owner }} \
+            --set domain=${{ secrets.DOMAIN }}

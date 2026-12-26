@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [production]
+    branches: [stackshop]
   push:
-    branches: [production]
+    branches: [stackshop]
 
 jobs:
   build:

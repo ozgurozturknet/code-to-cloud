@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [production]
+    branches: [stackshop]
 
 jobs:
   deploy:
@@ -26,10 +26,10 @@ jobs:
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          helm upgrade --install stackshop infra/helm/stackshop/ \
+          helm upgrade --install stackshop-dev infra/helm/stackshop/ \
             --namespace stackshop-dev \
             -f infra/helm/stackshop/values-dev.yaml \
             --set image.tag=${SHA::8} \
             --set image.username=${{ github.repository_owner }} \
-            --set domain=${{ secrets.DOMAIN }}
+            --set domain=dev.${{ secrets.DOMAIN }}
 

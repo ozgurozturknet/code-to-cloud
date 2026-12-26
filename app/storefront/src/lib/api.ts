@@ -14,14 +14,21 @@ export const INTERNAL_API = {
   search:   process.env.INTERNAL_SEARCH_SERVICE_URL  ?? API.search,
 };
 
+export function buildHeaders(token?: string | null): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) {
+    headers["Authorization"] = "Bearer " + token;
+  }
+  return headers;
+}
+
 export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
   const res = await fetch(url, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...buildHeaders(token),
       ...options?.headers,
     },
   });
